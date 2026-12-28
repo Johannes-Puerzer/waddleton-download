@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>A penguin is here for you</title>
+<meta name="description" content="Somebody sent you a penguin with a message.">
+<meta property="og:title" content="A penguin is on its way to you!">
+<meta property="og:description" content="Open the door and see what it has to say.">
+<meta property="og:image" content="https://johannes-puerzer.github.io/waddleton-download/img/banner.png">
+<link rel="icon" href="../img/plain.svg">
+<style>
+:root{--ink:#1e3a6b;--soft:#4a6288;--red:#d0405a;--cream:#fff8e8;--wood:#9a683c;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{min-height:100svh;font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;color:var(--ink);line-height:1.5;background:linear-gradient(#8ccbf7,#eaf6ff 62%,#f8fcff 62%);display:flex;flex-direction:column;align-items:center;padding:clamp(28px,6vh,64px) 20px 36px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1{font-size:clamp(30px,5.4vw,52px);letter-spacing:-.03em;line-height:1.08;font-weight:800;text-align:center;text-wrap:balance;overflow-wrap:anywhere;max-width:18ch}
+.scene{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:26px;margin-top:clamp(24px,5vh,48px);width:100%;max-width:820px}
+.bird{position:relative;flex:none;width:clamp(170px,26vw,250px);animation:in 1.5s cubic-bezier(.3,.8,.4,1) both}
+.bird img.p{display:block;width:100%;animation:hop 2.1s ease-in-out 1.5s infinite}
+.bird img.f{position:absolute;right:-34px;bottom:6px;width:74px}
+.bird .gift{position:absolute;right:-22px;bottom:4px;width:56px;height:50px;border-radius:7px;background:linear-gradient(90deg,#d0405a 42%,#ffe27a 42% 58%,#d0405a 58%);border:3px solid #8e2238}
+@keyframes in{from{transform:translateX(-70vw)}}
+@keyframes hop{0%,34%,100%{transform:none}17%{transform:translateY(-12px) rotate(-2deg)}}
+.letter{position:relative;background:var(--cream);border:4px solid var(--wood);border-radius:22px;padding:22px 26px;font-size:clamp(18px,2.4vw,23px);font-weight:600;min-width:200px;max-width:440px;margin-bottom:70px;overflow-wrap:anywhere;color:#3b291c;animation:pop .45s 1.3s both}
+.letter::before{content:"";position:absolute;left:-15px;bottom:30px;width:22px;height:22px;background:var(--cream);border-left:4px solid var(--wood);border-bottom:4px solid var(--wood);transform:rotate(45deg)}
+#dare{font-weight:800;color:#3b291c}
+.letter small{display:block;margin-top:10px;font-size:15px;font-weight:500;color:#7a5a3c}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+.get{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:700;font-size:20px;padding:16px 34px;border-radius:99px;box-shadow:0 5px 0 #9c2b42;margin-top:34px}
+.get:hover{transform:translateY(-2px);box-shadow:0 7px 0 #9c2b42}.get:active{transform:translateY(4px);box-shadow:0 1px 0 #9c2b42}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.more{margin-top:26px;color:var(--soft);text-align:center;max-width:48ch;text-wrap:pretty}
+.more a{color:var(--ink);font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:640px){.scene{flex-direction:column-reverse;align-items:center;gap:14px}.letter{margin-bottom:0}.letter::before{left:50%;bottom:-15px;transform:translateX(-50%) rotate(-45deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<h1 id="title">A penguin is here for you</h1>
+<div class="scene">
+  <div class="bird"><img class="p" id="bird" src="../img/outfit-plain.svg" alt="A penguin"><img class="f" id="fish" src="../img/fish.svg" alt="" hidden><div class="gift" id="gift" hidden></div></div>
+  <div class="letter"><span id="text">I've lost my letter! Please ask your friend to send the link once more.</span><small id="brings" hidden></small><small id="dare" hidden></small></div>
+</div>
+<a class="get" id="open" href="#" hidden>Let It In</a>
+<p class="more" id="have" hidden>That opens Waddleton on your Mac, and the penguin waddles onto your screen.</p>
+<p class="more">No Waddleton yet? It's a free app for the Mac with penguins that keep you company while you study. <a href="../">Have a look</a>, and then come back to this link.</p>
+<script>
+// Everything is inside the part of the address behind the #, which the browser never sends to a server.
+function show(){
+  try{
+    const raw=location.hash.slice(1);
+    if(!raw||raw.length>3000||!/^[\w-]+$/.test(raw))return;
+    const bytes=Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const p=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    const tidy=(t,n)=>[...String(t).replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu,' ').replace(/(?!\u200d)\p{Cf}/gu,'').trim()].slice(0,n).join('');
+    const name=tidy(p.n,30),text=tidy(p.m,200);
+    if(p.v!==1||!name||!text)return;
+    const looks=['plain','christmas','newyear','hanukkah','lunar','holi','easter','eid','diwali','halloween','moon'];
+    document.getElementById('title').textContent=name+' sent you a penguin!';
+    document.title=name+' sent you a penguin';
+    document.getElementById('text').textContent=text;
+    document.getElementById('bird').src='../img/outfit-'+(looks.includes(p.o)?p.o:'plain')+'.svg';
+    document.getElementById('fish').hidden=p.g!=='fish';
+    document.getElementById('gift').hidden=p.g!=='present';
+    const b=document.getElementById('brings');b.hidden=!['fish','present'].includes(p.g);b.textContent=p.g==='fish'?'And I brought you a fish.':'And I brought you a present.';
+    const c=p.c,games={sledge:'Sledge Run',fishing:'Fishing',flying:'Flying School',curling:'Curling',memory:'Memory'},d=document.getElementById('dare');
+    if(c&&Object.hasOwn(games,c.g)&&Number.isInteger(c.p)){const i='012'.indexOf(String(c.x)),n=Math.abs(c.p);
+      const w=c.g==='memory'?`${c.p} turns with ${[12,20,30][i]} cards`:c.g==='curling'?`${c.p>0?'won':'lost'} by ${n} against ${['Pip','Flo','Frosty'][i]}`:`${c.p} points`;
+      if(!w.includes('undefined')){d.hidden=false;d.textContent=`A challenge in ${games[c.g]}: ${w}. Can you beat that?`}}
+    const o=document.getElementById('open');o.href='waddleton://post/'+raw;o.hidden=false;
+    document.getElementById('have').hidden=false;
+  }catch(e){}
+}
+show();addEventListener('hashchange',()=>location.reload());
+</script>
+</body>
+</html>
